@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Intercultural Communication</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --ink: #1a1208;
+      --sand: #f5efe4;
+      --terra: #c4622d;
+      --sage: #5a7a5e;
+      --gold: #d4a843;
+      --mist: #e8e0d4;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--sand);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE TEXTURE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-left {
+      padding: 80px 60px 80px 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-right {
+      background-color: var(--terra);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-right::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 30px,
+        rgba(255,255,255,0.04) 30px,
+        rgba(255,255,255,0.04) 31px
+      );
+    }
+
+    .globe-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .globe-svg {
+      width: 340px;
+      height: 340px;
+      opacity: 0.18;
+    }
+
+    .hero-words {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    .word-ring {
+      display: flex;
+      gap: 28px;
+      font-family: 'DM Serif Display', serif;
+      font-style: italic;
+      color: var(--sand);
+      font-size: 1.25rem;
+      opacity: 0;
+      animation: fadeSlide 0.7s forwards;
+    }
+    .word-ring:nth-child(1) { animation-delay: 0.2s; }
+    .word-ring:nth-child(2) { animation-delay: 0.45s; }
+    .word-ring:nth-child(3) { animation-delay: 0.7s; }
+    .word-ring:nth-child(4) { animation-delay: 0.95s; }
+    .word-ring:nth-child(5) { animation-delay: 1.2s; }
+
+    .word-ring span {
+      position: relative;
+    }
+    .word-ring span::after {
+      content: '·';
+      margin-left: 28px;
+      opacity: 0.4;
+    }
+    .word-ring span:last-child::after { display: none; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateX(20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--terra);
+      margin-bottom: 28px;
+      opacity: 0;
+      animation: fadeUp 0.6s 0.1s forwards;
+    }
+
+    .hero-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2.8rem, 5vw, 4.2rem);
+      line-height: 1.08;
+      margin-bottom: 32px;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.25s forwards;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--terra);
+    }
+
+    .hero-intro {
+      font-size: 1.05rem;
+      max-width: 460px;
+      color: #4a3e2e;
+      margin-bottom: 48px;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.4s forwards;
+    }
+
+    .scroll-cue {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--terra);
+      opacity: 0;
+      animation: fadeUp 0.6s 0.6s forwards;
+    }
+
+    .scroll-line {
+      width: 48px;
+      height: 1px;
+      background: var(--terra);
+      animation: grow 1s 1.2s ease both;
+    }
+
+    @keyframes grow {
+      from { transform: scaleX(0); transform-origin: left; }
+      to   { transform: scaleX(1); transform-origin: left; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      padding: 24px 80px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 50;
+      mix-blend-mode: multiply;
+    }
+
+    .nav-logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.1rem;
+      color: var(--ink);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--ink);
+      opacity: 0.6;
+      transition: opacity 0.2s;
+    }
+    .nav-links a:hover { opacity: 1; }
+
+    /* ── SECTION SHARED ── */
+    section {
+      padding: 100px 80px;
+    }
+
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--terra);
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 3.5vw, 2.8rem);
+      line-height: 1.15;
+      margin-bottom: 32px;
+    }
+
+    /* ── WHAT IS ── */
+    .what-is {
+      background: var(--ink);
+      color: var(--sand);
+    }
+
+    .what-is .section-label { color: var(--gold); }
+    .what-is h2 { color: var(--sand); }
+
+    .what-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .what-body p {
+      font-size: 1.05rem;
+      color: #bfb49e;
+      margin-bottom: 20px;
+    }
+
+    .what-body p strong {
+      color: var(--sand);
+      font-weight: 500;
+    }
+
+    .big-quote {
+      font-family: 'DM Serif Display', serif;
+      font-style: italic;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      line-height: 1.3;
+      color: var(--gold);
+      border-left: 3px solid var(--terra);
+      padding-left: 32px;
+    }
+
+    /* ── PILLARS ── */
+    .pillars { background: var(--mist); }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 60px;
+    }
+
+    .pillar {
+      background: var(--sand);
+      padding: 48px 40px;
+      transition: background 0.3s;
+      cursor: default;
+    }
+    .pillar:hover { background: var(--terra); color: var(--sand); }
+    .pillar:hover .pillar-num { color: rgba(255,255,255,0.3); }
+    .pillar:hover .pillar-title { color: var(--sand); }
+    .pillar:hover .pillar-body { color: rgba(255,255,255,0.8); }
+
+    .pillar-num {
+      font-family: 'DM Serif Display', serif;
+      font-size: 3rem;
+      color: var(--mist);
+      line-height: 1;
+      margin-bottom: 20px;
+      transition: color 0.3s;
+    }
+
+    .pillar-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.35rem;
+      color: var(--ink);
+      margin-bottom: 16px;
+      transition: color 0.3s;
+    }
+
+    .pillar-body {
+      font-size: 0.92rem;
+      color: #5a4e3e;
+      line-height: 1.65;
+      transition: color 0.3s;
+    }
+
+    /* ── DIMENSIONS ── */
+    .dimensions { background: var(--sand); }
+
+    .dim-list {
+      margin-top: 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .dim-item {
+      display: grid;
+      grid-template-columns: 220px 1fr 1fr;
+      gap: 40px;
+      align-items: start;
+      padding: 36px 0;
+      border-top: 1px solid #d4c9b8;
+    }
+
+    .dim-item:last-child { border-bottom: 1px solid #d4c9b8; }
+
+    .dim-name {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.2rem;
+      padding-top: 4px;
+    }
+
+    .dim-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      background: var(--terra);
+      color: var(--sand);
+      padding: 3px 10px;
+      border-radius: 2px;
+      margin-bottom: 10px;
+    }
+
+    .dim-desc {
+      font-size: 0.92rem;
+      color: #5a4e3e;
+      line-height: 1.65;
+    }
+
+    .dim-example {
+      font-size: 0.88rem;
+      color: #8a7a68;
+      font-style: italic;
+      line-height: 1.65;
+      padding-top: 28px;
+    }
+
+    /* ── BARRIERS ── */
+    .barriers { background: var(--sage); color: var(--sand); }
+    .barriers .section-label { color: var(--gold); }
+    .barriers h2 { color: var(--sand); }
+
+    .barrier-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2px;
+      margin-top: 56px;
+    }
+
+    .barrier-card {
+      background: rgba(255,255,255,0.08);
+      padding: 40px;
+      border-left: 3px solid transparent;
+      transition: border-color 0.3s, background 0.3s;
+    }
+    .barrier-card:hover {
+      background: rgba(255,255,255,0.14);
+      border-left-color: var(--gold);
+    }
+
+    .barrier-icon {
+      font-size: 1.8rem;
+      margin-bottom: 16px;
+    }
+
+    .barrier-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.15rem;
+      margin-bottom: 12px;
+    }
+
+    .barrier-desc {
+      font-size: 0.9rem;
+      color: rgba(245,239,228,0.75);
+      line-height: 1.65;
+    }
+
+    /* ── TIPS ── */
+    .tips { background: var(--sand); }
+
+    .tips-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+      margin-top: 56px;
+    }
+
+    .tip-list { list-style: none; }
+
+    .tip-list li {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      padding: 20px 0;
+      border-bottom: 1px solid #d4c9b8;
+    }
+    .tip-list li:first-child { border-top: 1px solid #d4c9b8; }
+
+    .tip-num {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.4rem;
+      color: var(--terra);
+      line-height: 1;
+      min-width: 28px;
+      padding-top: 2px;
+    }
+
+    .tip-text strong {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .tip-text span {
+      font-size: 0.88rem;
+      color: #5a4e3e;
+    }
+
+    .closing-block {
+      background: var(--terra);
+      padding: 56px;
+      color: var(--sand);
+    }
+
+    .closing-block p {
+      font-family: 'DM Serif Display', serif;
+      font-style: italic;
+      font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+      line-height: 1.4;
+      margin-bottom: 24px;
+    }
+
+    .closing-block small {
+      font-size: 0.82rem;
+      opacity: 0.65;
+      letter-spacing: 0.08em;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--ink);
+      color: rgba(245,239,228,0.4);
+      padding: 40px 80px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+
+    footer span { color: var(--gold); opacity: 0.7; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 20px 32px; }
+      .nav-links { display: none; }
+
+      .hero { grid-template-columns: 1fr; }
+      .hero-right { display: none; }
+      .hero-left { padding: 120px 32px 80px; }
+
+      section { padding: 72px 32px; }
+      .what-grid, .barrier-grid, .tips-body { grid-template-columns: 1fr; gap: 40px; }
+      .pillars-grid { grid-template-columns: 1fr; }
+      .dim-item { grid-template-columns: 1fr; gap: 8px; }
+      .dim-example { padding-top: 0; }
+      footer { flex-direction: column; gap: 12px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">IC · Intro</div>
+    <ul class="nav-links">
+      <li><a href="#what">What Is It</a></li>
+      <li><a href="#pillars">Pillars</a></li>
+      <li><a href="#dimensions">Dimensions</a></li>
+      <li><a href="#barriers">Barriers</a></li>
+      <li><a href="#tips">Practice</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-left">
+      <div class="eyebrow">An Introduction</div>
+      <h1 class="hero-title">
+        When worlds<br>
+        <em>meet</em> in<br>
+        conversation
+      </h1>
+      <p class="hero-intro">
+        Intercultural communication is the art and science of exchanging meaning across cultural boundaries — understanding why the same words land differently, and bridging the gap with skill and empathy.
+      </p>
+      <div class="scroll-cue">
+        <div class="scroll-line"></div>
+        Explore below
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="globe-wrap">
+        <svg class="globe-svg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="90" stroke="white" stroke-width="1.5"/>
+          <ellipse cx="100" cy="100" rx="50" ry="90" stroke="white" stroke-width="1.5"/>
+          <ellipse cx="100" cy="100" rx="90" ry="30" stroke="white" stroke-width="1"/>
+          <ellipse cx="100" cy="100" rx="90" ry="60" stroke="white" stroke-width="0.8"/>
+          <line x1="10" y1="100" x2="190" y2="100" stroke="white" stroke-width="1"/>
+          <line x1="100" y1="10" x2="100" y2="190" stroke="white" stroke-width="1"/>
+        </svg>
+      </div>
+      <div class="hero-words">
+        <div class="word-ring">
+          <span>Hello</span><span>Hola</span><span>Bonjour</span>
+        </div>
+        <div class="word-ring">
+          <span>Ciao</span><span>Marhaba</span><span>Nǐ hǎo</span>
+        </div>
+        <div class="word-ring">
+          <span>Konnichiwa</span><span>Olá</span>
+        </div>
+        <div class="word-ring">
+          <span>Salam</span><span>Shalom</span><span>Jambo</span>
+        </div>
+        <div class="word-ring">
+          <span>Namaste</span><span>Sawubona</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WHAT IS IT -->
+  <section class="what-is" id="what">
+    <div class="what-grid">
+      <div class="what-body">
+        <div class="section-label">What Is It</div>
+        <h2>More than translation</h2>
+        <p>Intercultural communication refers to the process of <strong>sending and receiving messages between people whose cultural backgrounds could lead them to interpret verbal and non-verbal signs differently.</strong></p>
+        <p>Culture shapes everything: how we greet, how we argue, how we express disagreement, how close we stand, how long we pause before speaking. These invisible rules are absorbed from childhood — and we rarely notice them until they collide.</p>
+        <p>The field draws from linguistics, anthropology, psychology, and communication studies to help us navigate those collisions — not just survive them, but <strong>grow through them.</strong></p>
+      </div>
+      <div>
+        <blockquote class="big-quote">
+          "The limits of my language are the limits of my world — but culture shapes what we can even imagine saying."
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <!-- PILLARS -->
+  <section class="pillars" id="pillars">
+    <div class="section-label">Core Pillars</div>
+    <h2>Three foundations</h2>
+    <div class="pillars-grid">
+      <div class="pillar">
+        <div class="pillar-num">01</div>
+        <div class="pillar-title">Cultural Awareness</div>
+        <p class="pillar-body">Recognizing that your own worldview is not universal. Understanding that values, beliefs, and communication norms differ — and that none is inherently superior. This starts with curiosity rather than judgment.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">02</div>
+        <div class="pillar-title">Communication Competence</div>
+        <p class="pillar-body">Developing the skills to convey and receive meaning effectively across cultural lines. This includes verbal clarity, sensitivity to non-verbal cues, and the ability to adjust style without losing authenticity.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">03</div>
+        <div class="pillar-title">Intercultural Empathy</div>
+        <p class="pillar-body">The capacity to step into another cultural frame and see through it — not just intellectually, but emotionally. Empathy across difference is the engine of genuine connection and trust-building.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIMENSIONS -->
+  <section class="dimensions" id="dimensions">
+    <div class="section-label">Key Dimensions</div>
+    <h2>How cultures differ</h2>
+    <div class="dim-list">
+
+      <div class="dim-item">
+        <div class="dim-name">High vs. Low Context</div>
+        <div>
+          <span class="dim-tag">Communication Style</span>
+          <p class="dim-desc">High-context cultures (Japan, China, Arab world) rely on shared understanding, implicit meaning, and non-verbal cues. Low-context cultures (USA, Germany, Scandinavia) prize explicit, direct verbal communication.</p>
+        </div>
+        <div class="dim-example">In a high-context setting, a polite silence can mean "no." In a low-context one, silence may simply mean someone is thinking.</div>
+      </div>
+
+      <div class="dim-item">
+        <div class="dim-name">Individualism vs. Collectivism</div>
+        <div>
+          <span class="dim-tag">Values</span>
+          <p class="dim-desc">Individualist cultures emphasize personal goals, autonomy, and self-expression. Collectivist cultures center group harmony, interdependence, and shared identity.</p>
+        </div>
+        <div class="dim-example">A job offer negotiation looks very different when one person is thinking "What's best for me?" and another is thinking "What will my family say?"</div>
+      </div>
+
+      <div class="dim-item">
+        <div class="dim-name">Power Distance</div>
+        <div>
+          <span class="dim-tag">Authority & Hierarchy</span>
+          <p class="dim-desc">How much a culture accepts unequal distribution of power. High power-distance cultures respect hierarchy and formal authority; low power-distance cultures expect flat structures and open challenge of leaders.</p>
+        </div>
+        <div class="dim-example">Disagreeing with a manager in a meeting is expected in some cultures — deeply inappropriate in others.</div>
+      </div>
+
+      <div class="dim-item">
+        <div class="dim-name">Monochronic vs. Polychronic Time</div>
+        <div>
+          <span class="dim-tag">Time Orientation</span>
+          <p class="dim-desc">Monochronic cultures treat time as linear, segmented, and schedulable. Polychronic cultures see time as fluid, relational, and context-dependent — relationships take priority over the clock.</p>
+        </div>
+        <div class="dim-example">"The meeting starts at 2pm" means different things in Germany than in Brazil.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- BARRIERS -->
+  <section class="barriers" id="barriers">
+    <div class="section-label">What Gets in the Way</div>
+    <h2>Common barriers</h2>
+    <div class="barrier-grid">
+      <div class="barrier-card">
+        <div class="barrier-icon">🪞</div>
+        <div class="barrier-title">Ethnocentrism</div>
+        <p class="barrier-desc">Judging other cultures by the standards of your own — assuming your way is the natural, correct, or superior way. The antidote is cultural relativism: evaluating practices within their own context.</p>
+      </div>
+      <div class="barrier-card">
+        <div class="barrier-icon">🏷️</div>
+        <div class="barrier-title">Stereotyping</div>
+        <p class="barrier-desc">Applying a fixed generalization to every member of a group. While cultural patterns exist, individuals always diverge. Stereotypes close down curiosity before connection can begin.</p>
+      </div>
+      <div class="barrier-card">
+        <div class="barrier-icon">📻</div>
+        <div class="barrier-title">Language Barriers</div>
+        <p class="barrier-desc">Even with a shared language, proficiency gaps, idioms, accents, and humor create friction. Assuming comprehension — or faking it — leads to costly misunderstandings.</p>
+      </div>
+      <div class="barrier-card">
+        <div class="barrier-icon">🧠</div>
+        <div class="barrier-title">Assumption of Similarity</div>
+        <p class="barrier-desc">Believing that because someone looks or acts familiar, they share your values and norms. This is among the subtlest barriers — precisely because it feels like openness.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIPS -->
+  <section class="tips" id="tips">
+    <div class="section-label">Practical Guidance</div>
+    <h2>Building the skill</h2>
+    <div class="tips-body">
+      <ul class="tip-list">
+        <li>
+          <div class="tip-num">1</div>
+          <div class="tip-text">
+            <strong>Pause before interpreting</strong>
+            <span>When a behavior feels strange or rude, ask: "What cultural frame could make this make sense?" before reacting.</span>
+          </div>
+        </li>
+        <li>
+          <div class="tip-num">2</div>
+          <div class="tip-text">
+            <strong>Ask open, genuine questions</strong>
+            <span>Curiosity signals respect. "Help me understand how this works where you're from" opens more than it closes.</span>
+          </div>
+        </li>
+        <li>
+          <div class="tip-num">3</div>
+          <div class="tip-text">
+            <strong>Check for understanding — both ways</strong>
+            <span>Don't assume comprehension. Invite the other person to restate or summarize. Offer to do the same.</span>
+          </div>
+        </li>
+        <li>
+          <div class="tip-num">4</div>
+          <div class="tip-text">
+            <strong>Watch the non-verbals</strong>
+            <span>Eye contact, proximity, gesture, and silence carry enormous cultural weight. Notice your own defaults and others'.</span>
+          </div>
+        </li>
+        <li>
+          <div class="tip-num">5</div>
+          <div class="tip-text">
+            <strong>Embrace discomfort as data</strong>
+            <span>Feeling uncertain or awkward in a cross-cultural exchange is normal — and a signal you're learning, not failing.</span>
+          </div>
+        </li>
+      </ul>
+      <div class="closing-block">
+        <p>"The goal is not to erase difference, but to become fluent enough in difference that it becomes a resource rather than a wall."</p>
+        <small>Intercultural competence is a practice, not a destination.</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div>Introduction to Intercultural Communication</div>
+    <div>Awareness · Competence · <span>Empathy</span></div>
+  </footer>
+
+</body>
+</html>
